@@ -1,0 +1,51 @@
+---
+import type { Recipe } from '../data/content';
+import { recipeHref } from '../lib/site';
+
+interface Props {
+  recipe: Recipe;
+  index: string;
+  category?: string;
+}
+
+const { recipe, index, category } = Astro.props;
+const href = recipeHref(recipe.path);
+---
+
+<article class="group flex h-full flex-col border border-ink bg-paper-3 p-4 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[6px_6px_0_0_#17140e] sm:p-5">
+  <div class="flex items-start justify-between gap-3">
+    <div class="flex items-center gap-2">
+      <span class="mono text-[9px] text-orange-deep">{index}</span>
+      {category && <span class="mono text-[8.5px] tracking-[0.08em] text-ink-faint">{category}</span>}
+    </div>
+    {recipe.featured && <span class="stamp text-orange-deep">LIVE</span>}
+  </div>
+
+  <h3 class="mt-5 break-all font-mono text-[15px] font-semibold leading-snug text-ink transition-colors group-hover:text-orange-deep">
+    {recipe.slug}
+  </h3>
+  <p class="mt-2 flex-1 text-pretty text-[13px] leading-relaxed text-ink-soft">{recipe.desc}</p>
+
+  <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-3">
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer noopener"
+      class="mono text-[9px] font-medium tracking-[0.06em] text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-orange-deep hover:decoration-orange"
+    >
+      GitHub
+    </a>
+    {
+      recipe.demo && (
+        <a
+          href={recipe.demo}
+          target="_blank"
+          rel="noreferrer noopener"
+          class="mono text-[9px] font-medium tracking-[0.06em] text-orange-deep underline decoration-orange/40 underline-offset-4 transition-colors hover:text-ink"
+        >
+          在线演示
+        </a>
+      )
+    }
+  </div>
+</article>

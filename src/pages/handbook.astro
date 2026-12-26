@@ -1,0 +1,442 @@
+---
+import Base from '../layouts/Base.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import IntegrationTabs from '../components/IntegrationTabs.astro';
+import QuickTabs from '../components/QuickTabs.astro';
+import { endpoints, site } from '../data/content';
+
+const search = endpoints.find((api) => api.name === 'Search')!;
+const fetch = endpoints.find((api) => api.name === 'Fetch')!;
+const agent = endpoints.find((api) => api.name === 'Agent')!;
+const browser = endpoints.find((api) => api.name === 'Browser')!;
+
+const toc = [
+  { id: 'start', index: '00', label: '开始之前' },
+  { id: 'search', index: '01', label: 'Search' },
+  { id: 'fetch', index: '02', label: 'Fetch' },
+  { id: 'agent', index: '03', label: 'Agent' },
+  { id: 'browser', index: '04', label: 'Browser' },
+  { id: 'access', index: '05', label: '五种接入' },
+  { id: 'quickstart', index: '06', label: '快速开始' },
+  { id: 'limits', index: '07', label: '错误与限制' },
+];
+---
+
+<Base
+  title="接口手册"
+  description="TinyFish 四个接口的调用手册：Search、Fetch、Agent、Browser，以及 REST、MCP、CLI、Skill、SDK 五种接入方式。"
+>
+  <main id="main" tabindex="-1">
+    <section class="relative overflow-hidden border-b border-ink bg-paper-2">
+      <div class="grid-paper pointer-events-none absolute inset-0 opacity-40" aria-hidden="true"></div>
+      <div class="shell relative py-12 sm:py-16">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="stamp border-ink text-ink">FIELD MANUAL / EDITION 2026.12</span>
+          <span class="mono text-[9px] tracking-[0.1em] text-ink-faint">ONE KEY / FOUR ENDPOINTS</span>
+        </div>
+        <div class="mt-7 grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end lg:gap-16">
+          <h1 class="display-cn text-[clamp(3rem,7.5vw,6.8rem)] text-balance">接口手册。</h1>
+          <p class="max-w-[48ch] text-pretty text-[14px] leading-relaxed text-ink-soft lg:justify-self-end">
+            四个接口，从毫秒级检索到完全托管的云浏览器。下面是请求结构、返回形态、接入方式和出错时的处理方式。
+          </p>
+        </div>
+
+        <div class="mt-9 grid grid-cols-2 gap-px border border-ink bg-ink lg:grid-cols-4">
+          {
+            endpoints.map((api) => (
+              <a href={`#${api.name.toLowerCase()}`} class="group bg-paper-3 p-3 transition-colors hover:bg-orange sm:p-4">
+                <div class="flex items-center justify-between">
+                  <span class="mono text-[9px] text-ink-faint group-hover:text-ink/60">{api.index}</span>
+                  <span class:list={['stamp', api.billing === 'free' ? 'text-orange-deep group-hover:text-ink' : 'text-ink-faint group-hover:text-ink']}>
+                    {api.billing === 'free' ? 'FREE' : 'METERED'}
+                  </span>
+                </div>
+                <h2 class="display mt-4 text-[1.35rem] leading-none sm:mt-6 sm:text-[1.65rem]">{api.name}</h2>
+                <p class="mono mt-2 truncate text-[7.5px] text-ink-faint group-hover:text-ink/60 sm:text-[8px]">{api.host}</p>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <div class="lg:hidden sticky top-[72px] z-30 border-b border-ink bg-paper">
+      <nav class="no-scrollbar flex gap-4 overflow-x-auto px-5 py-2.5" aria-label="手册目录">
+        {
+          toc.map((item) => (
+            <a href={`#${item.id}`} data-toc-link class="mono shrink-0 text-[9px] tracking-[0.05em] text-ink-faint">
+              {item.index} {item.label}
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+
+    <div class="shell grid gap-10 py-10 sm:py-14 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
+      <aside class="hidden lg:block">
+        <nav class="sticky top-28 border-t border-ink pt-4" aria-label="手册目录">
+          <p class="eyebrow mb-4 text-ink-faint">ON THIS PAGE</p>
+          <ol class="space-y-0">
+            {
+              toc.map((item) => (
+                <li>
+                  <a
+                    href={`#${item.id}`}
+                    data-toc-link
+                    class="flex items-baseline gap-3 border-b border-line py-2.5 transition-colors hover:text-orange-deep"
+                  >
+                    <span class="mono text-[8px] text-ink-faint">{item.index}</span>
+                    <span class="mono text-[10px] tracking-[0.03em]">{item.label}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+          <a
+            href={site.docs}
+            target="_blank"
+            rel="noreferrer noopener"
+            class="mono mt-6 inline-block text-[9px] tracking-[0.06em] text-orange-deep underline decoration-orange/35 underline-offset-4 hover:text-ink"
+          >
+            打开完整 API 文档
+          </a>
+        </nav>
+      </aside>
+
+      <article class="min-w-0">
+        <section id="start" data-manual-section class="scroll-mt-32 border-t border-ink pt-5">
+          <div class="flex items-center gap-3">
+            <span class="mono text-[10px] text-orange-deep">00</span>
+            <span class="eyebrow text-ink-faint">BEFORE YOU COOK</span>
+          </div>
+          <h2 class="display-cn mt-5 text-[clamp(2rem,4vw,3.5rem)]">开始之前。</h2>
+          <p class="mt-4 max-w-[62ch] text-pretty text-[14px] leading-relaxed text-ink-soft">
+            所有请求都通过同一个密钥认证。Search 与 Fetch 免费，注册后即可使用；Agent 与 Browser 按实际运行计费。失败的 URL 和失败的运行不会收费。
+          </p>
+
+          <div class="mt-7 grid gap-4 sm:grid-cols-2">
+            <div class="border border-ink bg-paper-3 p-4">
+              <p class="mono text-[8.5px] tracking-[0.1em] text-ink-faint">AUTHENTICATION</p>
+              <p class="mt-2 text-[13px] font-semibold">请求头</p>
+              <code class="mono mt-2 block overflow-x-auto bg-ink px-3 py-2 text-[10px] text-paper-3">X-API-Key: $TINYFISH_API_KEY</code>
+              <p class="mt-2 text-[12px] leading-relaxed text-ink-soft">密钥只在服务端读取，不要写进浏览器端代码。</p>
+            </div>
+            <div class="border border-ink bg-paper-3 p-4">
+              <p class="mono text-[8.5px] tracking-[0.1em] text-ink-faint">BASE HOSTS</p>
+              <ul class="mono mt-2 space-y-1.5 text-[10px] leading-relaxed text-ink-soft">
+                {endpoints.map((api) => <li class="truncate">{api.host}</li>)}
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center gap-3 border border-orange/40 bg-orange/10 p-4">
+            <span class="stamp text-orange-deep">FREE</span>
+            <p class="text-[12.5px] leading-relaxed text-ink-soft">Search 与 Fetch 现在免费，无需信用卡。速率限制足够覆盖常规 Agent 工作负载。</p>
+          </div>
+        </section>
+
+        <section id="search" data-manual-section class="mt-16 scroll-mt-32 border-t border-ink pt-5">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-3">
+                <span class="mono text-[10px] text-orange-deep">01</span>
+                <span class="eyebrow text-ink-faint">RETRIEVAL / GET</span>
+              </div>
+              <h2 class="display mt-5 text-[clamp(2.2rem,4.8vw,3.8rem)]">{search.name}</h2>
+              <p class="mt-2 text-[14px] text-ink-soft">{search.tagline}</p>
+            </div>
+            <span class="stamp text-orange-deep">FREE / {search.speed}</span>
+          </div>
+
+          <p class="mt-5 max-w-[64ch] text-pretty text-[14px] leading-relaxed text-ink-soft">{search.desc}</p>
+
+          <div class="mt-6 overflow-x-auto border border-line">
+            <table class="param-table w-full border-collapse text-left">
+              <thead class="bg-paper-2">
+                <tr class="mono text-[8.5px] tracking-[0.08em] text-ink-faint">
+                  <th class="border-b border-line p-3 font-medium">参数</th>
+                  <th class="border-b border-line p-3 font-medium">类型</th>
+                  <th class="border-b border-line p-3 font-medium">必需</th>
+                  <th class="border-b border-line p-3 font-medium">说明</th>
+                </tr>
+              </thead>
+              <tbody class="text-[12.5px]">
+                <tr>
+                  <td class="mono border-b border-line p-3 text-[11px]">query</td>
+                  <td class="mono border-b border-line p-3 text-[10px] text-ink-faint">string</td>
+                  <td class="mono border-b border-line p-3 text-[10px]">是</td>
+                  <td class="border-b border-line p-3 text-ink-soft">要搜索的自然语言查询，URL 编码后放在查询字符串里。</td>
+                </tr>
+                <tr>
+                  <td class="mono border-b border-line p-3 text-[11px]">X-API-Key</td>
+                  <td class="mono border-b border-line p-3 text-[10px] text-ink-faint">header</td>
+                  <td class="mono border-b border-line p-3 text-[10px]">是</td>
+                  <td class="border-b border-line p-3 text-ink-soft">你的 API 密钥。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <CodeBlock code={search.sample} lang="bash" filename="search.sh" class="mt-5" />
+          <p class="mt-3 text-[12px] leading-relaxed text-ink-faint">返回结构化 JSON，多次调用排名稳定，适合直接放进 Agent 的检索层。</p>
+        </section>
+
+        <section id="fetch" data-manual-section class="mt-16 scroll-mt-32 border-t border-ink pt-5">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-3">
+                <span class="mono text-[10px] text-orange-deep">02</span>
+                <span class="eyebrow text-ink-faint">READING / POST</span>
+              </div>
+              <h2 class="display mt-5 text-[clamp(2.2rem,4.8vw,3.8rem)]">{fetch.name}</h2>
+              <p class="mt-2 text-[14px] text-ink-soft">{fetch.tagline}</p>
+            </div>
+            <span class="stamp text-orange-deep">FREE / 数秒</span>
+          </div>
+
+          <p class="mt-5 max-w-[64ch] text-pretty text-[14px] leading-relaxed text-ink-soft">{fetch.desc}</p>
+
+          <div class="mt-6 overflow-x-auto border border-line">
+            <table class="param-table w-full border-collapse text-left">
+              <thead class="bg-paper-2">
+                <tr class="mono text-[8.5px] tracking-[0.08em] text-ink-faint">
+                  <th class="border-b border-line p-3 font-medium">字段</th>
+                  <th class="border-b border-line p-3 font-medium">类型</th>
+                  <th class="border-b border-line p-3 font-medium">必需</th>
+                  <th class="border-b border-line p-3 font-medium">说明</th>
+                </tr>
+              </thead>
+              <tbody class="text-[12.5px]">
+                <tr>
+                  <td class="mono border-b border-line p-3 text-[11px]">urls</td>
+                  <td class="mono border-b border-line p-3 text-[10px] text-ink-faint">string[]</td>
+                  <td class="mono border-b border-line p-3 text-[10px]">是</td>
+                  <td class="border-b border-line p-3 text-ink-soft">要读取的页面 URL 列表。支持批量提交。</td>
+                </tr>
+                <tr>
+                  <td class="mono border-b border-line p-3 text-[11px]">X-API-Key</td>
+                  <td class="mono border-b border-line p-3 text-[10px] text-ink-faint">header</td>
+                  <td class="mono border-b border-line p-3 text-[10px]">是</td>
+                  <td class="border-b border-line p-3 text-ink-soft">你的 API 密钥。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <CodeBlock code={fetch.sample} lang="bash" filename="fetch.sh" class="mt-5" />
+          <p class="mt-3 text-[12px] leading-relaxed text-ink-faint">把任意 URL 读成干净的 Markdown、JSON 或 HTML。真实全浏览器渲染，导航、脚本和 Cookie 横幅会被剥离。</p>
+        </section>
+
+        <section id="agent" data-manual-section class="mt-16 scroll-mt-32 border-t border-ink pt-5">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-3">
+                <span class="mono text-[10px] text-orange-deep">03</span>
+                <span class="eyebrow text-ink-faint">ACTION / POST / SSE</span>
+              </div>
+              <h2 class="display mt-5 text-[clamp(2.2rem,4.8vw,3.8rem)]">{agent.name}</h2>
+              <p class="mt-2 text-[14px] text-ink-soft">{agent.tagline}</p>
+            </div>
+            <span class="stamp text-ink-faint">METERED / 10s 至数分钟</span>
+          </div>
+
+          <p class="mt-5 max-w-[64ch] text-pretty text-[14px] leading-relaxed text-ink-soft">{agent.desc}</p>
+
+          <div class="mt-6 overflow-x-auto border border-line">
+            <table class="param-table w-full border-collapse text-left">
+              <thead class="bg-paper-2">
+                <tr class="mono text-[8.5px] tracking-[0.08em] text-ink-faint">
+                  <th class="border-b border-line p-3 font-medium">字段</th>
+                  <th class="border-b border-line p-3 font-medium">类型</th>
+                  <th class="border-b border-line p-3 font-medium">必需</th>
+                  <th class="border-b border-line p-3 font-medium">说明</th>
+                </tr>
+              </thead>
+              <tbody class="text-[12.5px]">
+                <tr>
+                  <td class="mono border-b border-line p-3 text-[11px]">url</td>
+                  <td class="mono border-b border-line p-3 text-[10px] text-ink-faint">string</td>
+                  <td class="mono border-b border-line p-3 text-[10px]">是</td>
+                  <td class="border-b border-line p-3 text-ink-soft">Agent 的起点页面。</td>
+                </tr>
+                <tr>
+                  <td class="mono border-b border-line p-3 text-[11px]">goal</td>
+                  <td class="mono border-b border-line p-3 text-[10px] text-ink-faint">string</td>
+                  <td class="mono border-b border-line p-3 text-[10px]">是</td>
+                  <td class="border-b border-line p-3 text-ink-soft">自然语言目标。说明要做什么、返回什么结构。</td>
+                </tr>
+                <tr>
+                  <td class="mono border-b border-line p-3 text-[11px]">X-API-Key</td>
+                  <td class="mono border-b border-line p-3 text-[10px] text-ink-faint">header</td>
+                  <td class="mono border-b border-line p-3 text-[10px]">是</td>
+                  <td class="border-b border-line p-3 text-ink-soft">你的 API 密钥。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <CodeBlock code={agent.sample} lang="bash" filename="agent.sh" class="mt-5" />
+          <p class="mt-3 text-[12px] leading-relaxed text-ink-faint">接口以 SSE 流返回。读取 <code class="mono text-[10px] text-ink">data:</code> 行，直到收到最终结果或错误。</p>
+
+          <div class="mt-5 border-l-2 border-orange bg-paper-2 p-4">
+            <p class="mono text-[8.5px] tracking-[0.08em] text-ink-faint">STREAM SHAPE / 示意</p>
+            <pre class="mono mt-2 overflow-x-auto text-[10px] leading-relaxed text-ink-soft">event: step
+data: &#123;"step":"open","status":"running"&#125;
+
+event: result
+data: &#123;"plans":[&#123;"name":"…","price":"…"&#125;]&#125;</pre>
+          </div>
+        </section>
+
+        <section id="browser" data-manual-section class="mt-16 scroll-mt-32 border-t border-ink pt-5">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-3">
+                <span class="mono text-[10px] text-orange-deep">04</span>
+                <span class="eyebrow text-ink-faint">BROWSER / CDP</span>
+              </div>
+              <h2 class="display mt-5 text-[clamp(2.2rem,4.8vw,3.8rem)]">{browser.name}</h2>
+              <p class="mt-2 text-[14px] text-ink-soft">{browser.tagline}</p>
+            </div>
+            <span class="stamp text-ink-faint">METERED / 实时</span>
+          </div>
+
+          <p class="mt-5 max-w-[64ch] text-pretty text-[14px] leading-relaxed text-ink-soft">{browser.desc}</p>
+
+          <div class="mt-6 grid gap-4 sm:grid-cols-2">
+            <div class="border border-line bg-paper-3 p-4">
+              <p class="mono text-[8.5px] tracking-[0.1em] text-ink-faint">CONNECTION</p>
+              <p class="mt-2 text-[13px] font-semibold">CDP over WebSocket</p>
+              <p class="mt-2 text-[12px] leading-relaxed text-ink-soft">把托管浏览器的 WebSocket 地址交给 Playwright、Puppeteer、Selenium 或你现有的脚本。</p>
+            </div>
+            <div class="border border-line bg-paper-3 p-4">
+              <p class="mono text-[8.5px] tracking-[0.1em] text-ink-faint">BEST FOR</p>
+              <p class="mt-2 text-[13px] font-semibold">{browser.bestFor}</p>
+              <p class="mt-2 text-[12px] leading-relaxed text-ink-soft">需要精细控制点击、滚动、登录态和网络拦截的流程。</p>
+            </div>
+          </div>
+
+          <CodeBlock code={browser.sample} lang="python" filename="browser.py" class="mt-5" />
+          <p class="mt-3 text-[12px] leading-relaxed text-ink-faint">托管浏览器会替你处理代理、隐身配置和会话复用。脚本仍然在你自己的进程里运行。</p>
+        </section>
+
+        <section id="access" data-manual-section class="mt-16 scroll-mt-32 border-t border-ink pt-5">
+          <div class="flex items-center gap-3">
+            <span class="mono text-[10px] text-orange-deep">05</span>
+            <span class="eyebrow text-ink-faint">INTERFACES / 接入</span>
+          </div>
+          <h2 class="display-cn mt-5 text-[clamp(2rem,4vw,3.5rem)]">五种接入，同一组能力。</h2>
+          <p class="mt-4 max-w-[60ch] text-pretty text-[14px] leading-relaxed text-ink-soft">
+            从 HTTP 到 Agent Skill，选你当前工作流里最短的那条路径。所有入口最终调用同一组 Search、Fetch、Agent 和 Browser。
+          </p>
+          <div class="mt-7 bg-night p-5 text-night-text sm:p-8">
+            <IntegrationTabs />
+          </div>
+        </section>
+
+        <section id="quickstart" data-manual-section class="mt-16 scroll-mt-32 border-t border-ink pt-5">
+          <div class="flex items-center gap-3">
+            <span class="mono text-[10px] text-orange-deep">06</span>
+            <span class="eyebrow text-ink-faint">FIRST RUN / 快速开始</span>
+          </div>
+          <h2 class="display-cn mt-5 text-[clamp(2rem,4vw,3.5rem)]">跑通第一道菜。</h2>
+          <p class="mt-4 max-w-[60ch] text-pretty text-[14px] leading-relaxed text-ink-soft">
+            下面三种写法调用同一个 Agent 接口。把 URL 和 goal 换成你的目标，就能看到 SSE 流逐步返回计划与结果。
+          </p>
+          <div class="mt-7 bg-night p-4 text-night-text sm:p-6">
+            <QuickTabs />
+          </div>
+        </section>
+
+        <section id="limits" data-manual-section class="mt-16 scroll-mt-32 border-t border-ink pt-5">
+          <div class="flex items-center gap-3">
+            <span class="mono text-[10px] text-orange-deep">07</span>
+            <span class="eyebrow text-ink-faint">FAILURE MODES / 错误与限制</span>
+          </div>
+          <h2 class="display-cn mt-5 text-[clamp(2rem,4vw,3.5rem)]">出错时，看清楚。</h2>
+          <p class="mt-4 max-w-[60ch] text-pretty text-[14px] leading-relaxed text-ink-soft">
+            接口不会用假数据填充失败。每个错误都带着可读的原因，Agent 的完整运行日志可以在控制台回看。
+          </p>
+
+          <div class="mt-7 overflow-x-auto border border-line">
+            <table class="error-table w-full border-collapse text-left">
+              <thead class="bg-paper-2">
+                <tr class="mono text-[8.5px] tracking-[0.08em] text-ink-faint">
+                  <th class="border-b border-line p-3 font-medium">情况</th>
+                  <th class="border-b border-line p-3 font-medium">处理</th>
+                </tr>
+              </thead>
+              <tbody class="text-[12.5px]">
+                <tr>
+                  <td class="mono border-b border-line p-3 text-[11px]">401 / 密钥无效</td>
+                  <td class="border-b border-line p-3 text-ink-soft">检查 <code class="mono text-[10px]">X-API-Key</code> 是否来自当前工作区，且没有多余空格。</td>
+                </tr>
+                <tr>
+                  <td class="mono border-b border-line p-3 text-[11px]">429 / 触发限流</td>
+                  <td class="border-b border-line p-3 text-ink-soft">按指数退避重试；批量任务拆小，避免同一时刻打满并发。</td>
+                </tr>
+                <tr>
+                  <td class="mono border-b border-line p-3 text-[11px]">5xx / 服务端错误</td>
+                  <td class="border-b border-line p-3 text-ink-soft">可安全重试；Agent 运行请用请求 ID 在控制台定位具体步骤。</td>
+                </tr>
+                <tr>
+                  <td class="mono border-b border-line p-3 text-[11px]">Fetch 失败</td>
+                  <td class="border-b border-line p-3 text-ink-soft">失败的 URL 不收费。检查页面是否需要登录、是否返回了反爬挑战。</td>
+                </tr>
+                <tr>
+                  <td class="mono border-b border-line p-3 text-[11px]">Agent 超时</td>
+                  <td class="border-b border-line p-3 text-ink-soft">保持 SSE 连接打开，读取到最终事件；长流程不要用普通 HTTP 超时截断。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="mt-8 grid gap-4 sm:grid-cols-2">
+            <div class="border border-ink bg-paper-3 p-5">
+              <p class="mono text-[8.5px] tracking-[0.1em] text-ink-faint">VAULT</p>
+              <h3 class="mt-3 text-[16px] font-bold">需要登录的流程</h3>
+              <p class="mt-2 text-[12.5px] leading-relaxed text-ink-soft">
+                Vault 为 Agent 保存凭据与会话记忆。支持 1Password 即时授权和加密会话复用，不必把密码写进提示词。
+              </p>
+            </div>
+            <div class="border border-ink bg-paper-3 p-5">
+              <p class="mono text-[8.5px] tracking-[0.1em] text-ink-faint">OBSERVABILITY</p>
+              <h3 class="mt-3 text-[16px] font-bold">每次运行都有记录</h3>
+              <p class="mt-2 text-[12.5px] leading-relaxed text-ink-soft">
+                每一步导航、点击和提取都带日志。失败时先看运行记录，再决定是改 goal、改起点 URL，还是改流程。
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-ink pt-5">
+            <p class="text-[13px] text-ink-soft">还需要更细的字段说明？完整 API 文档里有一份可搜索的参考。</p>
+            <a href={site.docs} target="_blank" rel="noreferrer noopener" class="btn btn-solid">打开 API 文档</a>
+          </div>
+        </section>
+      </article>
+    </div>
+  </main>
+</Base>
+
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-manual-section]'));
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (!visible) return;
+        const id = visible.target.id;
+        links.forEach((link) => {
+          if (link.getAttribute('href') === `#${id}`) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+      },
+      { rootMargin: '-12% 0px -68% 0px', threshold: [0, 0.2, 0.5] }
+    );
+    sections.forEach((section) => observer.observe(section));
+  }
+</script>

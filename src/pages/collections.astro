@@ -1,0 +1,160 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, collections } from '../data/content';
+
+const total = collections.reduce((count, collection) => count + collection.count, 0);
+---
+
+<Base
+  title="社区合集"
+  description="六个社区合集，五十三个真实作品：黑客松、Bounty Drop、发布悬赏、12 Days of Agents 与 Agency 角色。"
+>
+  <main id="main" tabindex="-1">
+    <section class="relative overflow-hidden bg-ink py-14 text-night-text sm:py-20">
+      <div class="grid-night pointer-events-none absolute inset-0 opacity-70" aria-hidden="true"></div>
+      <div class="shell relative">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="stamp text-orange">COMMUNITY EDITIONS / 2026</span>
+          <span class="mono text-[9px] tracking-[0.1em] text-night-faint">{total} BUILDS / {collections.length} EDITIONS</span>
+        </div>
+
+        <div class="mt-8 grid gap-10 lg:grid-cols-[1.3fr_0.7fr] lg:items-end lg:gap-16">
+          <div>
+            <h1 class="display-cn text-[clamp(3.2rem,8vw,7rem)] text-night-text">
+              加餐。
+              <span class="block text-orange">来自社区。</span>
+            </h1>
+            <p class="serif mt-4 text-[clamp(1.7rem,3vw,2.5rem)] leading-none text-night-muted">The community table.</p>
+            <p class="mt-5 max-w-[48ch] text-pretty text-[14px] leading-relaxed text-night-muted">
+              黑客松、悬赏、12 天挑战和 Agency 角色。五十三个由社区成员真正做出来的作品，按合集归档，保留原始作者与名次。
+            </p>
+          </div>
+
+          <div class="border border-night-line">
+            <div class="flex items-end justify-between border-b border-night-line p-4">
+              <div>
+                <p class="mono text-[8px] tracking-[0.1em] text-night-faint">TOTAL BUILDS</p>
+                <p class="display mt-2 text-[clamp(4rem,10vw,6.5rem)] leading-[0.75] text-orange">{total}</p>
+              </div>
+              <span class="mono pb-1 text-[8px] text-night-faint">2026 / ALL EDITIONS</span>
+            </div>
+            <ul class="p-4">
+              {collections.map((collection) => (
+                <li class="flex items-center justify-between border-b border-night-line py-2 last:border-b-0">
+                  <a href={`#${collection.id}`} class="mono text-[9px] text-night-muted transition-colors hover:text-orange">{collection.title}</a>
+                  <span class="mono text-[8px] text-night-faint">{String(collection.count).padStart(2, '0')}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="lg:hidden sticky top-[72px] z-30 border-b border-ink bg-paper">
+      <nav class="no-scrollbar flex gap-4 overflow-x-auto px-5 py-2.5" aria-label="合集目录">
+        {collections.map((collection) => (
+          <a href={`#${collection.id}`} class="mono shrink-0 text-[9px] tracking-[0.03em] text-ink-faint">
+            {collection.index} {collection.title}
+          </a>
+        ))}
+      </nav>
+    </div>
+
+    <div class="shell grid gap-10 py-10 sm:py-14 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
+      <aside class="hidden lg:block">
+        <nav class="sticky top-28 border-t border-ink pt-4" aria-label="合集目录">
+          <p class="eyebrow mb-4 text-ink-faint">EDITIONS</p>
+          <ol>
+            {collections.map((collection) => (
+              <li>
+                <a href={`#${collection.id}`} class="group flex items-baseline justify-between gap-3 border-b border-line py-3 transition-colors hover:text-orange-deep">
+                  <span class="flex items-baseline gap-3">
+                    <span class="mono text-[8px] text-ink-faint">{collection.index}</span>
+                    <span class="mono text-[10px] tracking-[0.02em]">{collection.title}</span>
+                  </span>
+                  <span class="mono text-[8px] text-ink-faint">{collection.count}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+          <a href={site.contributing} target="_blank" rel="noreferrer noopener" class="mono mt-6 inline-block text-[9px] tracking-[0.06em] text-orange-deep underline decoration-orange/35 underline-offset-4 hover:text-ink">
+            提交你的食谱
+          </a>
+        </nav>
+      </aside>
+
+      <div class="min-w-0">
+        {
+          collections.map((collection, collectionIndex) => (
+            <section
+              id={collection.id}
+              class:list={[
+                'scroll-mt-32 border-t border-ink py-10 first:pt-0 sm:py-12',
+                collectionIndex === 0 ? 'border-t-0' : '',
+              ]}
+            >
+              <header class="grid gap-5 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:items-start sm:gap-6">
+                <span class="display text-[3rem] leading-none text-orange-deep sm:text-[4.2rem]">{collection.index}</span>
+                <div>
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span class="mono text-[8px] tracking-[0.1em] text-ink-faint">{collection.en}</span>
+                    <span class="mono text-[8px] text-ink-faint">/</span>
+                    <span class="mono text-[8px] text-ink-faint">{collection.period}</span>
+                  </div>
+                  <h2 class="display-cn mt-2 text-[clamp(1.9rem,4vw,3.1rem)]">{collection.title}</h2>
+                  <p class="mt-3 max-w-[62ch] text-pretty text-[13.5px] leading-relaxed text-ink-soft">{collection.desc}</p>
+                </div>
+                <div class="flex items-center gap-3 sm:flex-col sm:items-end">
+                  <div class="text-right">
+                    <span class="display text-[2.2rem] leading-none">{collection.count}</span>
+                    <span class="mono ml-1 text-[8px] text-ink-faint">{collection.unit}</span>
+                  </div>
+                  <a
+                    href={collection.href}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    class="mono text-[9px] tracking-[0.06em] text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-orange-deep"
+                  >
+                    GitHub
+                  </a>
+                </div>
+              </header>
+
+              <ul class="mt-8 grid gap-x-10 sm:grid-cols-2">
+                {collection.items.map((item) => (
+                  <li class="border-t border-line py-4">
+                    <div class="flex items-start justify-between gap-3">
+                      <span class="mono text-[8px] tracking-[0.05em] text-ink-faint">{item.group ?? 'COMMUNITY'}</span>
+                      {item.place && (
+                        <span class:list={['stamp shrink-0', item.place === '1st' ? 'text-orange-deep' : 'text-ink-faint']}>
+                          {item.place}
+                        </span>
+                      )}
+                    </div>
+                    <h3 class="mt-2 break-all font-mono text-[14px] font-semibold leading-snug text-ink">{item.name}</h3>
+                    {item.builder && <p class="mono mt-1 text-[8px] tracking-[0.04em] text-ink-faint">BY {item.builder}</p>}
+                    <p class="mt-2 text-pretty text-[12.5px] leading-relaxed text-ink-soft">{item.desc}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+
+        <section class="border-t border-ink pt-5">
+          <div class="grid gap-5 bg-paper-2 p-5 sm:grid-cols-[1fr_auto] sm:items-end sm:p-7">
+            <div>
+              <p class="mono text-[8.5px] tracking-[0.1em] text-ink-faint">OPEN CALL</p>
+              <h2 class="display-cn mt-2 text-[clamp(1.8rem,3.5vw,2.8rem)]">你的那道菜，也可以在这里。</h2>
+              <p class="mt-2 max-w-[50ch] text-[13px] leading-relaxed text-ink-soft">
+                用 TinyFish 做了一个小工具、一个 Agent，或者一套工作流？把代码和一段清楚的说明提交进来。
+              </p>
+            </div>
+            <a href={site.contributing} target="_blank" rel="noreferrer noopener" class="btn btn-solid shrink-0">提交食谱</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</Base>

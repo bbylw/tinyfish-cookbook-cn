@@ -1,0 +1,31 @@
+---
+interface Props {
+  class?: string;
+  tone?: 'ink' | 'paper';
+}
+
+const { class: cls = '', tone = 'ink' } = Astro.props;
+const text = tone === 'paper' ? 'text-night-text' : 'text-ink';
+const sub = tone === 'paper' ? 'text-night-muted' : 'text-ink-faint';
+---
+
+<a href="/" class:list={['group inline-flex items-center gap-3', cls]} aria-label="TinyFish Cookbook 首页">
+  <span class="relative grid size-9 shrink-0 place-items-center bg-ink">
+    <svg
+      viewBox="0 0 32 32"
+      class="size-6 text-orange transition-transform duration-300 group-hover:-rotate-3"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.7"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 16c4.8-6 11.2-8 16.2-6.2 2.8 1 4.6 3 5.8 5.2l2-5v12l-2-5c-1.2 2.2-3 4.2-5.8 5.2C15.2 24 8.8 22 4 16Z" />
+      <circle cx="22.4" cy="14.2" r="1.1" fill="currentColor" stroke="none" />
+    </svg>
+  </span>
+  <span class="flex flex-col leading-none">
+    <span class:list={['font-display text-[13px] font-extrabold tracking-[0.12em]', text]}>TINYFISH</span>
+    <span class:list={['mono mt-1 text-[8px] tracking-[0.24em]', sub]}>COOKBOOK</span>
+  </span>
+</a>

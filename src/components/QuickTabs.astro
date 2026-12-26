@@ -1,0 +1,88 @@
+---
+import { codeSamples } from '../data/content';
+import CodeBlock from './CodeBlock.astro';
+
+const samples = [
+  { id: 'curl', label: 'cURL', lang: 'bash', filename: 'terminal', code: codeSamples.curl },
+  { id: 'python', label: 'Python', lang: 'python', filename: 'quickstart.py', code: codeSamples.python },
+  {
+    id: 'typescript',
+    label: 'TypeScript',
+    lang: 'ts',
+    filename: 'quickstart.ts',
+    code: codeSamples.typescript,
+  },
+];
+---
+
+<div class="quick-tabs min-w-0 max-w-full">
+  <div class="mb-3 flex items-center gap-1" role="tablist" aria-label="Quickstart 语言">
+    {
+      samples.map((sample, index) => (
+        <button
+          type="button"
+          role="tab"
+          id={`quick-tab-${sample.id}`}
+          aria-controls={`quick-panel-${sample.id}`}
+          aria-selected={index === 0 ? 'true' : 'false'}
+          tabindex={index === 0 ? 0 : -1}
+          data-quick-tab={sample.id}
+          class:list={[
+            'mono border border-night-line px-3 py-2 text-[9px] tracking-[0.08em] transition-colors',
+            index === 0 ? 'bg-orange text-ink' : 'text-night-muted hover:text-night-text',
+          ]}
+        >
+          {sample.label}
+        </button>
+      ))
+    }
+  </div>
+  {
+    samples.map((sample, index) => (
+      <div
+        id={`quick-panel-${sample.id}`}
+        role="tabpanel"
+        aria-labelledby={`quick-tab-${sample.id}`}
+        data-quick-panel={sample.id}
+        hidden={index !== 0}
+      >
+        <CodeBlock code={sample.code} lang={sample.lang} filename={sample.filename} />
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-quick-tab]'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-quick-panel]'));
+
+  function select(id: string, focus = false) {
+    tabs.forEach((tab) => {
+      const active = tab.dataset.quickTab === id;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      tab.classList.toggle('bg-orange', active);
+      tab.classList.toggle('text-ink', active);
+      tab.classList.toggle('text-night-muted', !active);
+      if (active && focus) tab.focus();
+    });
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.quickPanel !== id;
+    });
+  }
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => select(tab.dataset.quickTab!));
+    tab.addEventListener('keydown', (event) => {
+      const current = tabs.indexOf(tab);
+      let next = current;
+      if (event.key === 'ArrowRight') next = (current + 1) % tabs.length;
+      if (event.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length;
+      if (event.key === 'Home') next = 0;
+      if (event.key === 'End') next = tabs.length - 1;
+      if (next === current) return;
+      event.preventDefault();
+      select(tabs[next].dataset.quickTab!, true);
+    });
+  });
+</script>

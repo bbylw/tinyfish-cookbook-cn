@@ -1,0 +1,42 @@
+---
+interface Props {
+  index: string;
+  kicker: string;
+  title: string;
+  titleLines?: string[];
+  lede?: string;
+  tone?: 'ink' | 'paper';
+  id?: string;
+}
+
+const { index, kicker, title, titleLines, lede, tone = 'ink', id } = Astro.props;
+const lines = titleLines ?? [title];
+const isPaper = tone === 'paper';
+---
+
+<header id={id} class:list={['border-t pt-5', isPaper ? 'border-night-line' : 'border-line-strong']}>
+  <div class="mb-6 flex items-center gap-3">
+    <span class:list={['mono text-[10px] font-semibold tracking-[0.12em]', isPaper ? 'text-orange' : 'text-orange-deep']}>
+      {index}
+    </span>
+    <span class:list={['h-px w-7', isPaper ? 'bg-night-line' : 'bg-line-strong']} />
+    <span class:list={['eyebrow', isPaper ? 'text-night-muted' : 'text-ink-faint']}>{kicker}</span>
+  </div>
+  <div class="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-end lg:gap-12">
+    <h2 class:list={['display-cn text-[clamp(2.35rem,5.6vw,4.9rem)]', isPaper ? 'text-night-text' : 'text-ink']}>
+      {lines.map((line) => <span class="block">{line}</span>)}
+    </h2>
+    {
+      lede && (
+        <p
+          class:list={[
+            'max-w-[44ch] text-pretty text-[14.5px] leading-relaxed lg:justify-self-end',
+            isPaper ? 'text-night-muted' : 'text-ink-soft',
+          ]}
+        >
+          {lede}
+        </p>
+      )
+    }
+  </div>
+</header>

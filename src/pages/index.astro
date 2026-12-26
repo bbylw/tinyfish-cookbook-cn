@@ -1,26 +1,517 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Nav from '../components/Nav.astro';
-import Hero from '../components/Hero.astro';
-import ApiSection from '../components/ApiSection.astro';
-import Features from '../components/Features.astro';
-import Integrations from '../components/Integrations.astro';
-import QuickStart from '../components/QuickStart.astro';
-import RecipeCatalog from '../components/RecipeCatalog.astro';
-import CTA from '../components/CTA.astro';
-import Footer from '../components/Footer.astro';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import SectionHead from '../components/SectionHead.astro';
+import HeroTicket from '../components/HeroTicket.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import IntegrationTabs from '../components/IntegrationTabs.astro';
+import QuickTabs from '../components/QuickTabs.astro';
+import { site, endpoints, features, featured, recipeGroups, collections } from '../data/content';
+import { recipeHref } from '../lib/site';
+import tinyskillsShot from '../assets/demos/tinyskills.png';
+import siliconShot from '../assets/demos/silicon-signal.png';
+
+const recipeSlugs = new Set([
+  ...featured.map((recipe) => recipe.slug),
+  ...recipeGroups.flatMap((group) => group.recipes.map((recipe) => recipe.slug)),
+]);
+const recipeCount = recipeSlugs.size;
+const collectionCount = collections.reduce((total, collection) => total + collection.count, 0);
+
+const tinyskills = featured.find((recipe) => recipe.slug === 'tinyskills')!;
+const silicon = featured.find((recipe) => recipe.slug === 'silicon-signal')!;
+const vietBike = featured.find((recipe) => recipe.slug === 'viet-bike-scout')!;
+const openbox = featured.find((recipe) => recipe.slug === 'openbox-deals')!;
 ---
 
-<BaseLayout>
-  <Nav />
-  <main>
-    <Hero />
-    <ApiSection />
-    <Features />
-    <Integrations />
-    <QuickStart />
-    <RecipeCatalog />
-    <CTA />
-    <Footer />
+<Base>
+  <main id="main" tabindex="-1">
+    <!-- HERO -->
+    <section class="relative overflow-hidden bg-orange text-ink">
+      <div class="grid-paper pointer-events-none absolute inset-0 opacity-50" aria-hidden="true"></div>
+      <div class="shell relative grid gap-12 pb-14 pt-10 sm:pt-12 lg:grid-cols-[1.04fr_0.96fr] lg:items-center lg:gap-14 lg:pb-20 lg:pt-16">
+        <div>
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="stamp bg-ink text-orange">VOL. 01 / 2026</span>
+            <span class="mono text-[9px] tracking-[0.1em] text-ink/90">THE WEB, COOKED TO ORDER</span>
+          </div>
+
+          <h1 class="display-cn mt-7 text-[clamp(3.2rem,8.6vw,7.4rem)] text-balance sm:mt-9">
+            <span class="block whitespace-nowrap">给 Agent 的</span>
+            <span class="mt-2 inline-block bg-ink px-2 pb-1 text-orange sm:px-3">网络食谱。</span>
+          </h1>
+
+          <p class="serif mt-5 text-[clamp(1.8rem,3.4vw,2.9rem)] leading-none text-ink/90">
+            Search, fetch, act.
+          </p>
+
+          <p class="mt-5 max-w-[43ch] text-pretty text-[14.5px] font-medium leading-relaxed text-ink/90 sm:text-[15.5px]">
+            搜索实时网页、把任意 URL 读成干净的 Markdown、让 Agent 自己走完流程。四个接口，一本持续生长的网络食谱。
+          </p>
+
+          <div class="mt-7 flex flex-wrap gap-2.5">
+            <a
+              href={site.apiKey}
+              target="_blank"
+              rel="noreferrer noopener"
+              class="btn btn-solid"
+            >
+              获取 API 密钥
+            </a>
+            <a href="/recipes" class="btn btn-ghost">翻开食谱</a>
+            <a
+              href={site.github}
+              target="_blank"
+              rel="noreferrer noopener"
+              class="btn btn-ghost"
+            >
+              GitHub
+            </a>
+          </div>
+
+          <dl class="mt-9 grid max-w-[34rem] grid-cols-2 gap-x-4 gap-y-4 border-t border-ink/35 pt-4 sm:grid-cols-4">
+            <div>
+              <dt class="mono text-[8px] tracking-[0.1em] text-ink/90">接口</dt>
+              <dd class="display mt-1 text-[2rem] leading-none">{String(endpoints.length).padStart(2, '0')}</dd>
+            </div>
+            <div>
+              <dt class="mono text-[8px] tracking-[0.1em] text-ink/90">免费</dt>
+              <dd class="display mt-1 text-[2rem] leading-none">02</dd>
+            </div>
+            <div>
+              <dt class="mono text-[8px] tracking-[0.1em] text-ink/90">食谱</dt>
+              <dd class="display mt-1 text-[2rem] leading-none">{recipeCount}</dd>
+            </div>
+            <div>
+              <dt class="mono text-[8px] tracking-[0.1em] text-ink/90">搜索延迟</dt>
+              <dd class="display mt-1 text-[2rem] leading-none">&lt;0.5s</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="min-w-0 pt-2 lg:pt-0" data-reveal>
+          <HeroTicket />
+        </div>
+      </div>
+    </section>
+
+    <!-- FREE MARQUEE -->
+    <div class="marquee overflow-hidden border-y border-ink bg-ink py-3 text-orange" aria-hidden="true">
+      <div class="marquee-track">
+        {Array.from({ length: 2 }).map(() => (
+          <div class="flex shrink-0 items-center">
+            {['SEARCH — FREE', 'FETCH — FREE', 'NO CREDIT CARD', 'ONE KEY / FOUR ENDPOINTS', 'THE WEB, COOKED TO ORDER'].map((item) => (
+              <span class="mono flex items-center gap-6 px-6 text-[10px] tracking-[0.14em]">
+                {item}
+                <span class="text-paper-3/35">/</span>
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- PREMISE -->
+    <section class="border-b border-line py-14 sm:py-20">
+      <div class="shell grid gap-7 lg:grid-cols-[0.55fr_1.45fr] lg:gap-14">
+        <div class="flex items-start gap-3">
+          <span class="mono text-[10px] text-orange-deep">00</span>
+          <span class="eyebrow text-ink-faint">THE PREMISE</span>
+        </div>
+        <div>
+          <p class="display-cn max-w-[18ch] text-[clamp(2.2rem,4.8vw,4.4rem)] text-balance">
+            网页不是 API。
+            <br />
+            但它可以是。
+          </p>
+          <div class="mt-7 grid gap-4 border-t border-line pt-5 sm:grid-cols-2 sm:gap-8">
+            <p class="text-pretty text-[14px] leading-relaxed text-ink-soft">
+              大多数网站没有为机器准备接口。TinyFish 用真实浏览器打开它们，把页面变成结构化数据、干净上下文，或者一次完成的多步骤操作。
+            </p>
+            <p class="text-pretty text-[14px] leading-relaxed text-ink-soft">
+              你不需要维护爬虫、代理池和选择器。一个密钥，从搜索到浏览器，全部走同一条通道。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENDPOINTS -->
+    <section id="endpoints" class="py-16 sm:py-24">
+      <div class="shell">
+        <SectionHead
+          index="01"
+          kicker="THE PASS / 四个接口"
+          title="四道接口，一条流水线。"
+          titleLines={['四道接口，', '一条流水线。']}
+          lede="从找到页面，到读懂页面，再到替你把事情做完。按任务复杂度点单，不必为简单的检索支付浏览器的成本。"
+        />
+
+        <div class="mt-10 border-t border-ink sm:mt-14">
+          {
+            endpoints.map((api, index) => (
+              <details open={index === 0} class="endpoint group border-b border-ink">
+                <summary class="grid cursor-pointer list-none grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-5 transition-colors hover:bg-paper-2/60 sm:grid-cols-[2.5rem_minmax(0,1fr)_10rem_5.5rem_auto] sm:gap-x-5 sm:py-6">
+                  <span class="mono self-start pt-1.5 text-[10px] text-orange-deep sm:self-center sm:pt-0">{api.index}</span>
+                  <div>
+                    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <h3 class="display text-[clamp(1.5rem,2.7vw,2.2rem)]">{api.name}</h3>
+                      <span class="mono text-[9px] text-ink-faint">{api.host}</span>
+                    </div>
+                    <p class="mt-1 text-[13px] leading-snug text-ink-soft">{api.tagline}</p>
+                    <span class:list={['mono mt-1 inline-block text-[8px] tracking-[0.08em] sm:hidden', api.billing === 'free' ? 'text-orange-deep' : 'text-ink-faint']}>
+                      {api.billing === 'free' ? 'FREE' : 'METERED'}
+                    </span>
+                  </div>
+                  <span class="mono hidden text-[10px] text-ink-faint sm:block">{api.speed}</span>
+                  <span class:list={['stamp hidden sm:inline-flex', api.billing === 'free' ? 'text-orange-deep' : 'text-ink-faint']}>
+                    {api.billing === 'free' ? 'FREE' : 'METERED'}
+                  </span>
+                  <span class="endpoint-plus mono justify-self-end text-[20px] font-light leading-none text-ink transition-transform duration-200">+</span>
+                </summary>
+
+                <div class="grid min-w-0 gap-6 pb-7 sm:pl-[4.5rem] lg:grid-cols-[0.82fr_1.18fr] lg:gap-10">
+                  <div class="min-w-0">
+                    <p class="max-w-[40ch] text-pretty text-[13.5px] leading-relaxed text-ink-soft">{api.desc}</p>
+                    <dl class="mt-5 grid grid-cols-2 gap-3 border-t border-line pt-4">
+                      <div>
+                        <dt class="mono text-[8px] tracking-[0.1em] text-ink-faint">适合</dt>
+                        <dd class="mt-1 text-[12px] font-medium leading-snug">{api.bestFor}</dd>
+                      </div>
+                      <div>
+                        <dt class="mono text-[8px] tracking-[0.1em] text-ink-faint">典型耗时</dt>
+                        <dd class="mt-1 text-[12px] font-medium leading-snug">{api.speed}</dd>
+                      </div>
+                    </dl>
+                    <ul class="mt-4 flex flex-wrap gap-1.5">
+                      {api.features.map((feature) => (
+                        <li class="mono border border-line-strong px-2 py-1 text-[8.5px] tracking-[0.04em] text-ink-soft">{feature}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div class="min-w-0">
+                    <CodeBlock code={api.sample} lang="bash" filename={`${api.name.toLowerCase()} / request`} />
+                    <a
+                      href={site.apiKey}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      class="mono mt-3 inline-block text-[9px] tracking-[0.06em] text-orange-deep underline decoration-orange/35 underline-offset-4 hover:text-ink"
+                    >
+                      获取密钥并开始调用
+                    </a>
+                  </div>
+                </div>
+              </details>
+            ))
+          }
+        </div>
+
+        <div class="mt-20 sm:mt-24">
+          <div class="grid gap-6 lg:grid-cols-[0.55fr_1.45fr] lg:gap-14">
+            <div class="flex items-start gap-3">
+              <span class="mono text-[10px] text-orange-deep">01.5</span>
+              <span class="eyebrow text-ink-faint">WHY IT TASTES DIFFERENT</span>
+            </div>
+            <h2 class="display-cn max-w-[16ch] text-[clamp(1.9rem,3.6vw,3.2rem)] text-balance">
+              不是又一个爬虫。
+            </h2>
+          </div>
+
+          <div class="mt-8 grid grid-cols-2 border-l border-t border-line lg:grid-cols-4">
+            {
+              features.map((feature, index) => (
+                <article class="group relative border-b border-r border-line bg-paper p-4 transition-colors hover:bg-paper-3 sm:p-6">
+                  <div class="flex items-start justify-between">
+                    <span class="text-[18px] leading-none text-orange-deep transition-transform duration-300 group-hover:-translate-y-1 sm:text-[22px]">{feature.mark}</span>
+                    <span class="mono text-[8px] text-ink-faint">{String(index + 1).padStart(2, '0')}</span>
+                  </div>
+                  <h3 class="mt-5 text-[13.5px] font-bold leading-snug sm:mt-8 sm:text-[15px]">{feature.title}</h3>
+                  <p class="mt-2 text-pretty text-[11.5px] leading-relaxed text-ink-soft sm:text-[12.5px]">{feature.desc}</p>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECIPE MENU -->
+    <section id="menu" class="border-y border-line bg-paper-2 py-16 sm:py-24">
+      <div class="shell">
+        <SectionHead
+          index="02"
+          kicker="THE MENU / 食谱分类"
+          title="三十道菜，按场景点单。"
+          titleLines={['三十道菜，', '按场景点单。']}
+          lede="购物、旅行、研究、教育、开发、金融和生活。每一道都指向一个真实可运行的 Agent，而不是一段概念说明。"
+        />
+
+        <div class="mt-10 grid gap-10 sm:mt-14 lg:grid-cols-[0.42fr_1.58fr] lg:gap-14">
+          <div class="lg:sticky lg:top-28 lg:self-start">
+            <p class="display text-[clamp(5rem,11vw,8.8rem)] leading-[0.8] text-ink">{recipeCount}</p>
+            <p class="mt-4 max-w-[22ch] text-[13px] leading-relaxed text-ink-soft">
+              道社区食谱，覆盖七种日常场景。每一道都能在浏览器里直接打开。
+            </p>
+            <a href="/recipes" class="btn btn-solid mt-6">翻开完整菜单</a>
+          </div>
+
+          <div class="border-t border-ink">
+            {
+              recipeGroups.map((group) => (
+                <a
+                  href={`/recipes/?category=${group.id}`}
+                  class="group grid grid-cols-[2.3rem_minmax(0,1fr)_auto] items-start gap-x-4 border-b border-ink py-5 transition-colors hover:bg-paper-3 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto] sm:gap-x-5"
+                >
+                  <span class="mono pt-1 text-[9px] text-orange-deep">{String(recipeGroups.indexOf(group) + 1).padStart(2, '0')}</span>
+                  <div>
+                    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <h3 class="display-cn text-[clamp(1.35rem,2.4vw,1.9rem)] transition-colors group-hover:text-orange-deep">{group.label}</h3>
+                      <span class="mono text-[8px] tracking-[0.1em] text-ink-faint">{group.en}</span>
+                    </div>
+                    <p class="mt-1 text-[12.5px] leading-relaxed text-ink-soft">{group.blurb}</p>
+                    <p class="mono mt-2 truncate text-[8.5px] text-ink-faint">
+                      {group.recipes.slice(0, 3).map((recipe) => recipe.slug).join(' / ')}
+                    </p>
+                  </div>
+                  <span class="mono pt-1 text-[9px] text-ink-faint transition-colors group-hover:text-orange-deep">{group.recipes.length} 道</span>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE DEMOS -->
+    <section id="live" class="py-16 sm:py-24">
+      <div class="shell">
+        <SectionHead
+          index="03"
+          kicker="LIVE PLATES / 实际界面"
+          title="先看成品，再学做法。"
+          titleLines={['先看成品，', '再学做法。']}
+          lede="这些不是效果图。社区成员用 TinyFish 做出来的页面、工具和 Agent，正在真实运行。"
+        />
+
+        <div class="mt-10 grid grid-cols-12 gap-4 sm:mt-14 sm:gap-5">
+          <article class="group col-span-12 overflow-hidden border border-ink bg-paper-3 lg:col-span-7">
+            <div class="flex items-center justify-between border-b border-ink px-4 py-2.5 sm:px-5">
+              <span class="mono text-[9px] tracking-[0.1em]">01 / FEATURED</span>
+              <span class="stamp text-orange-deep">LIVE</span>
+            </div>
+            <a href={tinyskills.demo} target="_blank" rel="noreferrer noopener" class="block overflow-hidden border-b border-ink bg-paper-2">
+              <Image
+                src={tinyskillsShot}
+                alt="TinySkills 食谱的实际运行界面"
+                class="h-[230px] w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.015] sm:h-[330px]"
+                widths={[640, 960, 1280]}
+                sizes="(min-width: 1024px) 58vw, 100vw"
+                loading="eager"
+              />
+            </a>
+            <div class="p-4 sm:p-6">
+              <div class="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <h3 class="display text-[clamp(1.7rem,3.4vw,2.7rem)]">tinyskills</h3>
+                  <p class="mt-2 max-w-[48ch] text-pretty text-[13px] leading-relaxed text-ink-soft">{tinyskills.desc}</p>
+                </div>
+                <span class="mono shrink-0 border border-line-strong px-2 py-1 text-[8px] tracking-[0.08em] text-ink-faint">SKILL.md / DEV</span>
+              </div>
+              <div class="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-3">
+                <a href={tinyskills.demo} target="_blank" rel="noreferrer noopener" class="mono text-[9px] font-medium tracking-[0.06em] text-orange-deep underline decoration-orange/35 underline-offset-4 hover:text-ink">打开在线演示</a>
+                <a href={recipeHref(tinyskills.path)} target="_blank" rel="noreferrer noopener" class="mono text-[9px] font-medium tracking-[0.06em] text-ink underline decoration-line-strong underline-offset-4 hover:text-orange-deep">GitHub</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="group col-span-12 overflow-hidden border border-ink bg-ink text-night-text lg:col-span-5">
+            <div class="flex items-center justify-between border-b border-night-line px-4 py-2.5 sm:px-5">
+              <span class="mono text-[9px] tracking-[0.1em] text-night-muted">02 / FEATURED</span>
+              <span class="stamp text-orange">LIVE</span>
+            </div>
+            <a href={silicon.demo} target="_blank" rel="noreferrer noopener" class="block overflow-hidden border-b border-night-line bg-night-2">
+              <Image
+                src={siliconShot}
+                alt="SiliconSignal 食谱的实际运行界面"
+                class="h-[230px] w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.015] sm:h-[330px]"
+                widths={[640, 960, 1600]}
+                sizes="(min-width: 1024px) 40vw, 100vw"
+                loading="eager"
+              />
+            </a>
+            <div class="p-4 sm:p-6">
+              <div class="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <h3 class="display text-[clamp(1.7rem,3.4vw,2.5rem)] text-night-text">silicon-signal</h3>
+                  <p class="mt-2 max-w-[46ch] text-pretty text-[13px] leading-relaxed text-night-muted">{silicon.desc}</p>
+                </div>
+                <span class="mono shrink-0 border border-night-line px-2 py-1 text-[8px] tracking-[0.08em] text-night-faint">SUPPLY / DATA</span>
+              </div>
+              <div class="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-t border-night-line pt-3">
+                <a href={silicon.demo} target="_blank" rel="noreferrer noopener" class="mono text-[9px] font-medium tracking-[0.06em] text-orange underline decoration-orange/40 underline-offset-4 hover:text-night-text">打开在线演示</a>
+                <a href={recipeHref(silicon.path)} target="_blank" rel="noreferrer noopener" class="mono text-[9px] font-medium tracking-[0.06em] text-night-muted underline decoration-night-line underline-offset-4 hover:text-orange">GitHub</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="group relative col-span-12 overflow-hidden border border-ink bg-orange p-5 sm:col-span-6 sm:p-7">
+            <div class="grid-paper absolute inset-0 opacity-30" aria-hidden="true"></div>
+            <div class="relative flex h-full flex-col">
+              <div class="flex items-start justify-between">
+                <span class="mono text-[9px] tracking-[0.1em] text-ink/90">03 / TRAVEL</span>
+                <span class="display text-[clamp(3rem,7vw,5.5rem)] leading-none text-ink/20">03</span>
+              </div>
+              <h3 class="mt-10 break-all font-mono text-[clamp(1.25rem,2.5vw,1.75rem)] font-bold leading-tight">{vietBike.slug}</h3>
+              <p class="mt-3 max-w-[38ch] flex-1 text-[13px] leading-relaxed text-ink/90">{vietBike.desc}</p>
+              <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-ink/30 pt-3">
+                <a href={vietBike.demo} target="_blank" rel="noreferrer noopener" class="mono text-[9px] font-medium tracking-[0.06em] text-ink underline decoration-ink/35 underline-offset-4 hover:text-paper-3">在线演示</a>
+                <a href={recipeHref(vietBike.path)} target="_blank" rel="noreferrer noopener" class="mono text-[9px] font-medium tracking-[0.06em] text-ink/90 underline decoration-ink/35 underline-offset-4 hover:text-ink">GitHub</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="group relative col-span-12 overflow-hidden border border-ink bg-ink p-5 text-night-text sm:col-span-6 sm:p-7">
+            <div class="grid-night absolute inset-0 opacity-60" aria-hidden="true"></div>
+            <div class="relative flex h-full flex-col">
+              <div class="flex items-start justify-between">
+                <span class="mono text-[9px] tracking-[0.1em] text-night-faint">04 / SHOPPING</span>
+                <span class="display text-[clamp(3rem,7vw,5.5rem)] leading-none text-night-line">04</span>
+              </div>
+              <h3 class="mt-10 break-all font-mono text-[clamp(1.25rem,2.5vw,1.75rem)] font-bold leading-tight text-orange">{openbox.slug}</h3>
+              <p class="mt-3 max-w-[38ch] flex-1 text-[13px] leading-relaxed text-night-muted">{openbox.desc}</p>
+              <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-night-line pt-3">
+                <a href={openbox.demo} target="_blank" rel="noreferrer noopener" class="mono text-[9px] font-medium tracking-[0.06em] text-orange underline decoration-orange/40 underline-offset-4 hover:text-night-text">在线演示</a>
+                <a href={recipeHref(openbox.path)} target="_blank" rel="noreferrer noopener" class="mono text-[9px] font-medium tracking-[0.06em] text-night-muted underline decoration-night-line underline-offset-4 hover:text-orange">GitHub</a>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
+          <p class="mono text-[8.5px] tracking-[0.04em] text-ink-faint">COMMUNITY BUILDS / 实际截图与在线演示</p>
+          <a href="/recipes" class="mono text-[9px] tracking-[0.06em] text-ink underline decoration-line-strong underline-offset-4 hover:text-orange-deep">查看全部 {recipeCount} 道食谱</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- WAYS TO USE -->
+    <section id="ways" class="relative overflow-hidden bg-night py-16 text-night-text sm:py-24">
+      <div class="grid-night pointer-events-none absolute inset-0 opacity-70" aria-hidden="true"></div>
+      <div class="shell relative">
+        <SectionHead
+          index="04"
+          kicker="THE COUNTER / 接入方式"
+          title="同一把钥匙，五种上菜方式。"
+          titleLines={['同一把钥匙，', '五种上菜方式。']}
+          lede="REST、MCP、CLI、Agent Skill 和 SDK。选你手边最顺手的那个入口，底层是同一组 Search、Fetch 和 Agent。"
+          tone="paper"
+        />
+        <div class="mt-10 sm:mt-14">
+          <IntegrationTabs />
+        </div>
+      </div>
+    </section>
+
+    <!-- QUICKSTART -->
+    <section id="start" class="py-16 sm:py-24">
+      <div class="shell">
+        <SectionHead
+          index="05"
+          kicker="FIRST COURSE / 快速开始"
+          title="三步，开火。"
+          titleLines={['三步，开火。']}
+          lede="拿到密钥，选一个入口，运行第一道菜。官方 SDK 与 REST 的返回结构一致，随时可以从脚本切到生产。"
+        />
+
+        <div class="mt-10 grid gap-8 sm:mt-14 lg:grid-cols-[0.78fr_1.22fr] lg:gap-14">
+          <div>
+            <ol class="border-t border-ink">
+              <li class="grid grid-cols-[2.5rem_1fr] gap-4 border-b border-line py-5">
+                <span class="mono pt-1 text-[10px] text-orange-deep">01</span>
+                <div>
+                  <h3 class="text-[16px] font-bold">获取密钥</h3>
+                  <p class="mt-1.5 text-[13px] leading-relaxed text-ink-soft">在控制台创建一个 API Key。Search 和 Fetch 免费，Agent 与 Browser 按量计费。</p>
+                  <a href={site.apiKey} target="_blank" rel="noreferrer noopener" class="mono mt-2 inline-block text-[9px] text-orange-deep underline decoration-orange/35 underline-offset-4 hover:text-ink">打开控制台</a>
+                </div>
+              </li>
+              <li class="grid grid-cols-[2.5rem_1fr] gap-4 border-b border-line py-5">
+                <span class="mono pt-1 text-[10px] text-orange-deep">02</span>
+                <div>
+                  <h3 class="text-[16px] font-bold">选择入口</h3>
+                  <p class="mt-1.5 text-[13px] leading-relaxed text-ink-soft">命令行工具适合批量任务，MCP 适合放进现有客户端，SDK 适合写进自己的服务。</p>
+                  <a href="/handbook#access" class="mono mt-2 inline-block text-[9px] text-orange-deep underline decoration-orange/35 underline-offset-4 hover:text-ink">对比五种接入方式</a>
+                </div>
+              </li>
+              <li class="grid grid-cols-[2.5rem_1fr] gap-4 border-b border-line py-5">
+                <span class="mono pt-1 text-[10px] text-orange-deep">03</span>
+                <div>
+                  <h3 class="text-[16px] font-bold">运行第一道菜</h3>
+                  <p class="mt-1.5 text-[13px] leading-relaxed text-ink-soft">从 Agent 的 SSE 流里读取每一步计划与最终 JSON。失败会明确返回，不会静默重试。</p>
+                  <a href="/handbook" class="mono mt-2 inline-block text-[9px] text-orange-deep underline decoration-orange/35 underline-offset-4 hover:text-ink">阅读完整手册</a>
+                </div>
+              </li>
+            </ol>
+            <div class="mt-6 border border-line bg-paper-2 p-4">
+              <p class="mono text-[8.5px] tracking-[0.08em] text-ink-faint">ONE KEY / FOUR ENDPOINTS</p>
+              <p class="mt-2 text-[12.5px] leading-relaxed text-ink-soft">Search 与 Fetch 现在免费。无需信用卡，注册后直接拿到密钥。</p>
+            </div>
+          </div>
+
+          <div class="min-w-0 overflow-hidden bg-night p-4 text-night-text sm:p-6">
+            <div class="mb-4 flex items-center justify-between">
+              <span class="mono text-[9px] tracking-[0.1em] text-night-muted">QUICKSTART / RUN IN 3 MIN</span>
+              <span class="stamp text-orange">LIVE</span>
+            </div>
+            <QuickTabs />
+            <p class="mono mt-4 text-[8.5px] leading-relaxed tracking-[0.03em] text-night-faint">
+              示例目标：读取订阅方案与价格。把 URL 和 goal 换成你的页面即可。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLLECTIONS -->
+    <section id="collections" class="border-y border-ink bg-orange py-16 text-ink sm:py-24">
+      <div class="shell">
+        <SectionHead
+          index="06"
+          kicker="COMMUNITY EDITIONS / 社区合集"
+          title="五十三道加餐，来自社区。"
+          titleLines={['五十三道加餐，', '来自社区。']}
+          lede="黑客松、悬赏、12 天挑战和 Agency 角色。这些不是官方示例，而是别人真的用 TinyFish 做出来的东西。"
+        />
+
+        <div class="mt-10 grid gap-4 sm:mt-14 sm:grid-cols-2 lg:grid-cols-3">
+          {
+            collections.map((collection) => (
+              <a
+                href={collection.href}
+                target="_blank"
+                rel="noreferrer noopener"
+                class="group flex flex-col border border-ink bg-orange p-4 transition-[background-color,transform] duration-200 hover:-translate-y-1 hover:bg-paper-3 sm:p-5"
+              >
+                <div class="flex items-start justify-between">
+                  <span class="mono text-[9px] text-ink-faint">{collection.index}</span>
+                  <span class="mono text-[9px] text-ink-faint">{collection.count} {collection.unit}</span>
+                </div>
+                <h3 class="display-cn mt-8 text-[clamp(1.4rem,2.4vw,1.95rem)] leading-tight">{collection.title}</h3>
+                <p class="mono mt-2 text-[8px] tracking-[0.09em] text-ink-faint">{collection.en}</p>
+                <p class="mt-3 flex-1 text-[12.5px] leading-relaxed text-ink/75">{collection.desc}</p>
+                <div class="mt-5 flex items-center justify-between border-t border-ink/25 pt-3">
+                  <span class="mono text-[8.5px] text-ink-faint">{collection.period}</span>
+                  <span class="mono text-[9px] font-semibold tracking-[0.06em] group-hover:text-orange-deep">查看合集</span>
+                </div>
+              </a>
+            ))
+          }
+        </div>
+
+        <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-ink/30 pt-5">
+          <p class="mono text-[8.5px] tracking-[0.05em] text-ink-faint">{collectionCount} 个社区项目 / 技能 / 角色</p>
+          <a href="/collections" class="btn btn-solid">浏览全部合集</a>
+        </div>
+      </div>
+    </section>
   </main>
-</BaseLayout>
+</Base>

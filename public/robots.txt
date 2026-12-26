@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tinyfish.ndjp.net/sitemap-index.xml

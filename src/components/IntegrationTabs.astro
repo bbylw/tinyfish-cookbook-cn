@@ -1,0 +1,101 @@
+---
+import { integrations } from '../data/content';
+import CodeBlock from './CodeBlock.astro';
+---
+
+<div class="integration-tabs grid min-w-0 gap-8 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:gap-14">
+  <div class="min-w-0">
+    <div class="flex gap-2 overflow-x-auto pb-2 no-scrollbar lg:flex-col lg:gap-0 lg:overflow-visible lg:pb-0" role="tablist" aria-label="接入方式">
+      {
+        integrations.map((item, index) => (
+          <button
+            type="button"
+            role="tab"
+            id={`integration-tab-${item.id}`}
+            aria-controls={`integration-panel-${item.id}`}
+            aria-selected={index === 0 ? 'true' : 'false'}
+            tabindex={index === 0 ? 0 : -1}
+            data-integration-tab={item.id}
+            class:list={[
+              'integration-tab group flex min-w-[7rem] shrink-0 items-baseline gap-3 border border-night-line px-3 py-3 text-left transition-colors lg:min-w-0 lg:w-full lg:border-x-0 lg:border-t-0 lg:px-0 lg:py-4',
+            ]}
+          >
+            <span class="integration-index mono text-[9px]">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <span class="mono text-[10.5px] tracking-[0.06em]">{item.label}</span>
+          </button>
+        ))
+      }
+    </div>
+    <p class="mono mt-6 hidden text-[9px] leading-relaxed tracking-[0.04em] text-night-faint lg:block">
+      一个密钥，五种入口。<br />
+      从 HTTP 到 Agent Skill，都是同一组接口。
+    </p>
+  </div>
+
+  <div class="min-w-0">
+    {
+      integrations.map((item, index) => (
+        <div
+          id={`integration-panel-${item.id}`}
+          role="tabpanel"
+          aria-labelledby={`integration-tab-${item.id}`}
+          data-integration-panel={item.id}
+          hidden={index !== 0}
+          class="integration-panel min-w-0"
+        >
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h3 class="display text-[clamp(1.7rem,3vw,2.5rem)] text-night-text">{item.title}</h3>
+              <p class="mt-3 max-w-[52ch] text-pretty text-[13.5px] leading-relaxed text-night-muted">{item.desc}</p>
+            </div>
+            {item.href && (
+              <a
+                href={item.href}
+                target="_blank"
+                rel="noreferrer noopener"
+                class="mono text-[9px] tracking-[0.06em] text-orange underline decoration-orange/40 underline-offset-4 transition-colors hover:text-night-text"
+              >
+                {item.hrefLabel}
+              </a>
+            )}
+          </div>
+          <CodeBlock code={item.code} lang={item.lang} class="mt-6" />
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-integration-tab]'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-integration-panel]'));
+
+  function select(id: string, focus = false) {
+    tabs.forEach((tab) => {
+      const active = tab.dataset.integrationTab === id;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      if (active && focus) tab.focus();
+    });
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.integrationPanel !== id;
+    });
+  }
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => select(tab.dataset.integrationTab!));
+    tab.addEventListener('keydown', (event) => {
+      const current = tabs.indexOf(tab);
+      let next = current;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (current + 1) % tabs.length;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (current - 1 + tabs.length) % tabs.length;
+      if (event.key === 'Home') next = 0;
+      if (event.key === 'End') next = tabs.length - 1;
+      if (next === current) return;
+      event.preventDefault();
+      select(tabs[next].dataset.integrationTab!, true);
+    });
+  });
+</script>

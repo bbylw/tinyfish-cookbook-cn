@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/content';
+---
+
+<Base title="404" description="这一页不在菜单上。返回食谱库，或者从四个接口重新开始。">
+  <main id="main" tabindex="-1" class="relative flex min-h-[calc(100dvh-72px)] items-center overflow-hidden bg-orange py-16 text-ink">
+    <div class="grid-paper pointer-events-none absolute inset-0 opacity-45" aria-hidden="true"></div>
+    <div class="shell relative">
+      <div class="flex items-center gap-3">
+        <span class="stamp bg-ink text-orange">404 / NOT ON THE MENU</span>
+        <span class="mono text-[9px] tracking-[0.1em] text-ink/90">EMPTY PLATE</span>
+      </div>
+
+      <div class="mt-8 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+        <div>
+          <p class="display text-[clamp(8rem,24vw,17rem)] leading-[0.7] text-ink/15">404</p>
+          <h1 class="display-cn -mt-6 text-[clamp(3rem,7vw,5.8rem)] text-balance sm:-mt-10">空盘。</h1>
+          <p class="mt-4 max-w-[42ch] text-pretty text-[14px] leading-relaxed text-ink/90">
+            这一页不在菜单上。可能是链接写错了，也可能是那道菜还没端上来。
+          </p>
+        </div>
+
+        <div class="border border-ink bg-paper-3 p-5 shadow-[6px_6px_0_0_#17140e] sm:p-6">
+          <p class="mono text-[8.5px] tracking-[0.1em] text-ink-faint">TRY ANOTHER TABLE</p>
+          <div class="mt-5 grid gap-2">
+            <a href="/" class="btn btn-solid">回到首页</a>
+            <a href="/recipes" class="btn btn-ghost">翻开食谱</a>
+            <a href="/handbook" class="btn btn-ghost">阅读接口手册</a>
+          </div>
+          <a href={site.github} target="_blank" rel="noreferrer noopener" class="mono mt-5 inline-block text-[9px] tracking-[0.06em] text-orange-deep underline decoration-orange/35 underline-offset-4 hover:text-ink">
+            GitHub
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+</Base>

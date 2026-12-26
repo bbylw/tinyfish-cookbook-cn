@@ -1,0 +1,210 @@
+---
+import { site } from '../data/content';
+import { nav } from '../lib/site';
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isActive = (href: string) => path === href.replace(/\/+$/, '');
+---
+
+<header class="sticky top-0 z-50 border-b border-ink bg-paper">
+  <div class="shell flex h-[72px] items-center gap-3 sm:gap-5">
+    <button
+      type="button"
+      data-menu-toggle
+      aria-label="打开菜单"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      class="-ml-2 grid size-10 shrink-0 place-items-center text-ink transition-colors hover:text-orange-deep lg:hidden"
+    >
+      <Icon name="menu" class="size-5" />
+    </button>
+
+    <Logo />
+
+    <nav aria-label="主导航" class="ml-8 hidden items-center gap-7 lg:flex">
+      {
+        nav.map((item) => (
+          <a
+            href={item.href}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+            class:list={[
+              'mono relative py-2 text-[11px] tracking-[0.08em] transition-colors hover:text-orange-deep',
+              isActive(item.href) ? 'text-orange-deep' : 'text-ink-soft',
+            ]}
+          >
+            {item.label}
+            {isActive(item.href) && <span class="absolute inset-x-0 -bottom-[1px] h-[2px] bg-orange" />}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="ml-auto flex items-center gap-2 sm:gap-4">
+      <a
+        href={site.github}
+        target="_blank"
+        rel="noreferrer noopener"
+        class="mono hidden text-[11px] tracking-[0.06em] text-ink-soft transition-colors hover:text-orange-deep sm:inline-flex"
+      >
+        GitHub
+      </a>
+      <a
+        href={site.apiKey}
+        target="_blank"
+        rel="noreferrer noopener"
+        class="mono inline-flex h-9 items-center border border-ink bg-ink px-3 text-[10px] font-semibold tracking-[0.06em] text-paper-3 transition-colors hover:border-orange hover:bg-orange hover:text-ink sm:h-10 sm:px-4 sm:text-[10.5px]"
+      >
+        获取密钥
+      </a>
+    </div>
+  </div>
+</header>
+
+<div
+  id="mobile-menu"
+  role="dialog"
+  aria-modal="true"
+  aria-label="站点导航"
+  class="invisible fixed inset-0 z-[90] bg-ink text-night-text opacity-0 transition-[opacity,visibility] duration-200 lg:hidden"
+  inert
+>
+      <div class="flex h-full flex-col px-5 pb-6 pt-5 sm:px-8">
+        <div class="flex items-center justify-between">
+          <Logo tone="paper" />
+          <button
+            type="button"
+            data-menu-close
+            aria-label="关闭菜单"
+            class="grid size-10 place-items-center text-night-muted transition-colors hover:text-orange"
+          >
+            <Icon name="close" class="size-6" />
+          </button>
+        </div>
+
+        <nav aria-label="移动端导航" class="mt-14 flex flex-col">
+          {nav.map((item, index) => (
+            <a
+              href={item.href}
+              class="group flex items-baseline gap-4 border-t border-night-line py-5"
+              aria-current={isActive(item.href) ? 'page' : undefined}
+            >
+              <span class="mono text-[10px] text-orange">{String(index + 1).padStart(2, '0')}</span>
+              <span class="display-cn text-[2.15rem] leading-none transition-colors group-hover:text-orange">
+                {item.label}
+              </span>
+            </a>
+          ))}
+        </nav>
+
+        <div class="mt-auto border-t border-night-line pt-5">
+          <div class="flex items-center justify-between gap-4">
+            <a
+              href={site.github}
+              target="_blank"
+              rel="noreferrer noopener"
+              class="mono text-[11px] text-night-muted transition-colors hover:text-night-text"
+            >
+              GitHub
+            </a>
+            <a
+              href={site.discord}
+              target="_blank"
+              rel="noreferrer noopener"
+              class="mono text-[11px] text-night-muted transition-colors hover:text-night-text"
+            >
+              Discord
+            </a>
+          </div>
+          <a
+            href={site.apiKey}
+            target="_blank"
+            rel="noreferrer noopener"
+            class="mono mt-5 flex h-12 items-center justify-center bg-orange text-[11px] font-semibold tracking-[0.08em] text-ink"
+          >
+            获取 API 密钥
+          </a>
+        </div>
+      </div>
+    </div>
+
+<script>
+  const menu = document.getElementById('mobile-menu');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const close = menu?.querySelector<HTMLButtonElement>('[data-menu-close]');
+  const desktop = window.matchMedia('(min-width: 1024px)');
+  let locked = false;
+  let previousOverflow = '';
+  let previousPadding = '';
+
+  function lockScroll() {
+    if (locked) return;
+    previousOverflow = document.documentElement.style.overflow;
+    previousPadding = document.body.style.paddingRight;
+    const gap = window.innerWidth - document.documentElement.clientWidth;
+    document.documentElement.style.overflow = 'hidden';
+    if (gap > 0) document.body.style.paddingRight = `${gap}px`;
+    locked = true;
+  }
+
+  function unlockScroll() {
+    if (!locked) return;
+    document.documentElement.style.overflow = previousOverflow;
+    document.body.style.paddingRight = previousPadding;
+    locked = false;
+  }
+
+  function setMenu(open: boolean) {
+    if (!menu || !toggle) return;
+    menu.classList.toggle('invisible', !open);
+    menu.classList.toggle('opacity-0', !open);
+    menu.classList.toggle('opacity-100', open);
+    menu.toggleAttribute('inert', !open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+
+    const background = document.querySelectorAll<HTMLElement>('body > header, main, footer');
+
+    if (open) {
+      lockScroll();
+      background.forEach((section) => section.setAttribute('inert', ''));
+      window.setTimeout(() => close?.focus(), 60);
+    } else {
+      background.forEach((section) => section.removeAttribute('inert'));
+      unlockScroll();
+      if (menu.contains(document.activeElement)) toggle.focus();
+    }
+  }
+
+  toggle?.addEventListener('click', () => {
+    setMenu(toggle.getAttribute('aria-expanded') !== 'true');
+  });
+  close?.addEventListener('click', () => setMenu(false));
+  menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
+  desktop.addEventListener('change', () => setMenu(false));
+  document.addEventListener('keydown', (event) => {
+    if (toggle?.getAttribute('aria-expanded') !== 'true') return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setMenu(false);
+      return;
+    }
+
+    if (event.key !== 'Tab' || !menu) return;
+    const focusable = [...menu.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')]
+      .filter((element) => element.getClientRects().length > 0);
+    if (!focusable.length) return;
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+</script>

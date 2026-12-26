@@ -1,0 +1,279 @@
+---
+import Base from '../layouts/Base.astro';
+import RecipeCard from '../components/RecipeCard.astro';
+import Icon from '../components/Icon.astro';
+import { site, recipeGroups, workflows } from '../data/content';
+import { recipeHref } from '../lib/site';
+
+const total = recipeGroups.reduce((count, group) => count + group.recipes.length, 0);
+const demoCount = new Set(
+  recipeGroups.flatMap((group) => group.recipes.filter((recipe) => recipe.demo).map((recipe) => recipe.slug))
+).size;
+---
+
+<Base
+  title="食谱库"
+  description="三十道可运行的网络食谱：购物、旅行、研究、教育、开发、金融与生活。每道食谱都指向一个真实项目。"
+>
+  <main id="main" tabindex="-1">
+    <section class="border-b border-line bg-paper-2">
+      <div class="shell py-12 sm:py-16">
+        <div class="flex items-center gap-3">
+          <span class="mono text-[10px] tracking-[0.12em] text-orange-deep">THE MENU / INDEX</span>
+          <span class="h-px w-10 bg-line-strong"></span>
+        </div>
+        <div class="mt-6 grid gap-6 lg:grid-cols-[1.25fr_0.75fr] lg:items-end lg:gap-16">
+          <h1 class="display-cn text-[clamp(3rem,7.5vw,6.6rem)] text-balance">整本菜单。</h1>
+          <p class="max-w-[46ch] text-pretty text-[14px] leading-relaxed text-ink-soft lg:justify-self-end">
+            按场景分类的完整食谱索引。每一道都是一个独立项目，带着可读的源码、可复现的提示词，以及能直接打开的在线演示。
+          </p>
+        </div>
+
+        <dl class="mt-10 grid grid-cols-2 gap-x-4 gap-y-5 border-t border-line pt-5 sm:grid-cols-4">
+          <div>
+            <dt class="mono text-[8px] tracking-[0.1em] text-ink-faint">食谱</dt>
+            <dd class="display mt-1 text-[2.2rem] leading-none">{String(total).padStart(2, '0')}</dd>
+          </div>
+          <div>
+            <dt class="mono text-[8px] tracking-[0.1em] text-ink-faint">分类</dt>
+            <dd class="display mt-1 text-[2.2rem] leading-none">{String(recipeGroups.length).padStart(2, '0')}</dd>
+          </div>
+          <div>
+            <dt class="mono text-[8px] tracking-[0.1em] text-ink-faint">在线演示</dt>
+            <dd class="display mt-1 text-[2.2rem] leading-none">{String(demoCount).padStart(2, '0')}</dd>
+          </div>
+          <div>
+            <dt class="mono text-[8px] tracking-[0.1em] text-ink-faint">n8n 工作流</dt>
+            <dd class="display mt-1 text-[2.2rem] leading-none">{String(workflows.length).padStart(2, '0')}</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="all-recipes" class="py-8 sm:py-10">
+      <div class="shell">
+        <div class="sticky top-[72px] z-30 border-y border-ink bg-paper py-3">
+          <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-5">
+            <label class="relative flex min-w-0 flex-1 items-center">
+              <span class="sr-only">搜索食谱</span>
+              <Icon name="search" class="pointer-events-none absolute left-3 size-4 text-ink-faint" />
+              <input
+                type="search"
+                data-recipe-search
+                placeholder="搜索 slug、场景或描述"
+                autocomplete="off"
+                class="mono h-10 w-full border border-line-strong bg-paper-3 pl-9 pr-3 text-[10.5px] tracking-[0.03em] text-ink placeholder:text-ink-faint focus:border-ink focus:outline-none"
+              />
+            </label>
+
+            <div class="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5" role="group" aria-label="按分类筛选">
+              <button type="button" data-category-filter="all" aria-pressed="true" class="filter-chip mono shrink-0 px-2.5 py-2 text-[9px] tracking-[0.04em]">
+                全部
+              </button>
+              {
+                recipeGroups.map((group) => (
+                  <button
+                    type="button"
+                    data-category-filter={group.id}
+                    aria-pressed="false"
+                    class="filter-chip mono shrink-0 px-2.5 py-2 text-[9px] tracking-[0.04em]"
+                  >
+                    {group.label}
+                  </button>
+                ))
+              }
+            </div>
+
+            <button type="button" data-demo-filter aria-pressed="false" class="filter-chip mono shrink-0 px-2.5 py-2 text-[9px] tracking-[0.04em]">
+              只看在线演示
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line py-3">
+          <p class="mono text-[9px] tracking-[0.06em] text-ink-faint" data-recipe-count aria-live="polite">{total} 道食谱</p>
+          <button type="button" data-recipe-reset class="mono hidden text-[9px] tracking-[0.06em] text-orange-deep underline decoration-orange/35 underline-offset-4 hover:text-ink">
+            清除筛选
+          </button>
+        </div>
+
+        <div class="mt-10" data-recipe-groups>
+          {
+            recipeGroups.map((group, groupIndex) => (
+              <section data-group data-category={group.id} class="scroll-mt-44 border-t border-ink pb-12 pt-6 first:border-t-0 first:pt-0">
+                <header class="grid gap-4 sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:items-end sm:gap-5">
+                  <span class="display text-[2.4rem] leading-none text-orange-deep sm:text-[3.4rem]">{String(groupIndex + 1).padStart(2, '0')}</span>
+                  <div>
+                    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <h2 class="display-cn text-[clamp(1.9rem,3.8vw,3rem)]">{group.label}</h2>
+                      <span class="mono text-[8px] tracking-[0.1em] text-ink-faint">{group.en}</span>
+                    </div>
+                    <p class="mt-2 text-[13px] leading-relaxed text-ink-soft">{group.blurb}</p>
+                  </div>
+                  <span class="mono hidden pb-1 text-[9px] text-ink-faint sm:block">{group.recipes.length} 道</span>
+                </header>
+
+                <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {group.recipes.map((recipe, index) => (
+                    <div
+                      data-recipe-item
+                      data-category={group.id}
+                      data-demo={recipe.demo ? 'true' : 'false'}
+                      data-search={`${recipe.slug} ${recipe.desc} ${group.label} ${group.en}`.toLowerCase()}
+                      class="h-full"
+                    >
+                      <RecipeCard recipe={recipe} index={String(index + 1).padStart(2, '0')} category={group.en} />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ))
+          }
+        </div>
+
+        <div data-recipe-empty hidden class="border border-dashed border-line-strong px-6 py-20 text-center">
+          <p class="display-cn text-[clamp(1.8rem,4vw,2.8rem)]">空盘。</p>
+          <p class="mt-3 text-[13px] text-ink-soft">没有匹配的食谱。换一个关键词，或者清除筛选。</p>
+          <button type="button" data-recipe-empty-reset class="btn btn-solid mt-5">清除筛选</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-night py-16 text-night-text sm:py-20">
+      <div class="shell">
+        <div class="grid gap-5 border-t border-night-line pt-5 lg:grid-cols-[1fr_1fr] lg:gap-12">
+          <div>
+            <div class="flex items-center gap-3">
+              <span class="mono text-[10px] text-orange">07</span>
+              <span class="eyebrow text-night-muted">AUTOMATION / N8N</span>
+            </div>
+            <h2 class="display-cn mt-6 text-[clamp(2rem,4.2vw,3.7rem)] text-night-text">接进你的工作流。</h2>
+          </div>
+          <p class="max-w-[46ch] self-end text-[13.5px] leading-relaxed text-night-muted lg:justify-self-end">
+            三条可直接导入的 n8n 工作流：竞品研究、网页摘要写入 Notion、每日 Product Hunt 榜单推送。把食谱变成每天自动运行的后厨。
+          </p>
+        </div>
+
+        <div class="mt-9 grid gap-4 md:grid-cols-3">
+          {
+            workflows.map((workflow, index) => (
+              <a
+                href={recipeHref(workflow.path)}
+                target="_blank"
+                rel="noreferrer noopener"
+                class="group flex flex-col border border-night-line bg-night-2 p-5 transition-colors hover:border-orange"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="mono text-[8px] text-night-faint">W{String(index + 1).padStart(2, '0')}</span>
+                  <span class="mono text-[8px] text-night-faint">N8N / JSON</span>
+                </div>
+                <h3 class="mt-8 break-all font-mono text-[15px] font-semibold text-orange">{workflow.slug}</h3>
+                <p class="mt-2 flex-1 text-[12.5px] leading-relaxed text-night-muted">{workflow.desc}</p>
+                <span class="mono mt-5 border-t border-night-line pt-3 text-[9px] tracking-[0.06em] text-night-muted transition-colors group-hover:text-orange">GitHub</span>
+              </a>
+            ))
+          }
+        </div>
+
+        <a
+          href={`${site.github}/tree/main/N8N_WorkFlows`}
+          target="_blank"
+          rel="noreferrer noopener"
+          class="mono mt-6 inline-block text-[9px] tracking-[0.06em] text-night-muted underline decoration-night-line underline-offset-4 transition-colors hover:text-orange"
+        >
+          浏览全部 n8n 工作流
+        </a>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-recipe-item]'));
+  const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-group]'));
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-category-filter]'));
+  const search = document.querySelector<HTMLInputElement>('[data-recipe-search]');
+  const demoFilter = document.querySelector<HTMLButtonElement>('[data-demo-filter]');
+  const count = document.querySelector<HTMLElement>('[data-recipe-count]');
+  const reset = document.querySelector<HTMLButtonElement>('[data-recipe-reset]');
+  const empty = document.querySelector<HTMLElement>('[data-recipe-empty]');
+  const emptyReset = document.querySelector<HTMLButtonElement>('[data-recipe-empty-reset]');
+
+  let category = new URLSearchParams(window.location.search).get('category') ?? 'all';
+  let demoOnly = false;
+
+  if (!chips.some((chip) => chip.dataset.categoryFilter === category)) {
+    category = 'all';
+  }
+
+  function apply() {
+    const query = (search?.value ?? '').trim().toLowerCase();
+    let visible = 0;
+
+    items.forEach((item) => {
+      const matchCategory = category === 'all' || item.dataset.category === category;
+      const matchDemo = !demoOnly || item.dataset.demo === 'true';
+      const matchQuery = !query || (item.dataset.search ?? '').includes(query);
+      const show = matchCategory && matchDemo && matchQuery;
+      item.hidden = !show;
+      if (show) visible += 1;
+    });
+
+    groups.forEach((group) => {
+      group.hidden = !Array.from(group.querySelectorAll<HTMLElement>('[data-recipe-item]')).some(
+        (item) => !item.hidden
+      );
+    });
+
+    if (count) count.textContent = `${visible} 道食谱`;
+    if (empty) empty.hidden = visible !== 0;
+    if (reset) reset.hidden = category === 'all' && !demoOnly && !query;
+    if (demoFilter) demoFilter.setAttribute('aria-pressed', String(demoOnly));
+    chips.forEach((chip) => {
+      chip.setAttribute('aria-pressed', String(chip.dataset.categoryFilter === category));
+    });
+  }
+
+  function syncUrl() {
+    const url = new URL(window.location.href);
+    if (category === 'all') url.searchParams.delete('category');
+    else url.searchParams.set('category', category);
+    window.history.replaceState(null, '', url);
+  }
+
+  function selectCategory(next: string) {
+    category = next;
+    syncUrl();
+    apply();
+  }
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => selectCategory(chip.dataset.categoryFilter ?? 'all'));
+  });
+
+  search?.addEventListener('input', () => {
+    if (category !== 'all') {
+      category = 'all';
+      syncUrl();
+    }
+    apply();
+  });
+
+  demoFilter?.addEventListener('click', () => {
+    demoOnly = !demoOnly;
+    apply();
+  });
+
+  function clearAll() {
+    if (search) search.value = '';
+    category = 'all';
+    demoOnly = false;
+    syncUrl();
+    apply();
+  }
+
+  reset?.addEventListener('click', clearAll);
+  emptyReset?.addEventListener('click', clearAll);
+
+  apply();
+</script>
